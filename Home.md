@@ -1,10 +1,10 @@
-# 安装 FYQ Agent Plugins
+# Install FYQ Agent Plugins
 
-这个个人插件市场支持 Codex、Claude Code 和 Grok。安装前，请先准备 Git 和对应客户端。
+Choose the section for your client. Codex, Claude Code, and Grok use the marketplace. OpenCode uses the dedicated installer for `mcp-ssh-manager`.
 
 ## Codex
 
-克隆仓库并注册本地插件市场：
+Clone the repository and register the local marketplace.
 
 ```bash
 git clone https://github.com/fyq163/agent-plugins.git
@@ -12,7 +12,7 @@ cd agent-plugins
 codex plugin marketplace add "$PWD"
 ```
 
-按需运行以下命令，每行安装一个插件：
+Run the command for each plugin you want.
 
 ```bash
 codex plugin add command-audit@fyq-agent-plugins
@@ -23,35 +23,52 @@ codex plugin add ponytail@fyq-agent-plugins
 codex plugin add azure-devops-board@fyq-agent-plugins
 ```
 
-如需安装 `devops-ssh`，先用有权限的 Azure DevOps 账号拉取对应子模块：
+To install `devops-ssh`, initialize its submodule from the checkout using an account with access to the Azure DevOps repository.
 
 ```bash
 git submodule update --init plugins/devops-ssh
 codex plugin add devops-ssh@fyq-agent-plugins
 ```
 
-- `mcp-ssh-manager` 需要 Node.js 和 npm。进入 `~/.codex/plugins/cache/fyq-agent-plugins/mcp-ssh-manager/` 下当前安装版本的目录，运行 `npm install --omit=dev`。
-- 安装 `ponytail` 后，在 Codex 中打开 `/hooks`，信任该插件的两个生命周期钩子，然后新开会话。
+- For `mcp-ssh-manager`, install Node.js and npm, then run `npm install --omit=dev` from the installed version directory under `~/.codex/plugins/cache/fyq-agent-plugins/mcp-ssh-manager/`.
+- After installing `ponytail`, open `/hooks` in Codex, trust the two lifecycle hooks, and start a new thread.
 
 ## Claude Code
 
+Register the marketplace, then run the install commands for the plugins you want. Installing `devops-ssh` requires access to its Azure DevOps repository.
+
 ```bash
 claude plugin marketplace add fyq163/agent-plugins
-claude plugin install istoresos@fyq-agent-plugins
-```
 
-可用同样的方式按需安装 `mcp-ssh-manager` 或 `devops-ssh`。后者需要 Azure DevOps 访问权限。
+claude plugin install istoresos@fyq-agent-plugins
+claude plugin install mcp-ssh-manager@fyq-agent-plugins
+claude plugin install devops-ssh@fyq-agent-plugins
+```
 
 ## Grok
 
+Register the marketplace, then use its Grok marketplace name, `fyq-skills`, in the install commands. Installing `devops-ssh` requires access to its Azure DevOps repository.
+
 ```bash
 grok plugin marketplace add fyq163/agent-plugins
+
 grok plugin install istoresos@fyq-skills --trust
+grok plugin install mcp-ssh-manager@fyq-skills --trust
+grok plugin install devops-ssh@fyq-skills --trust
 ```
 
-Grok 使用的市场名是 `fyq-skills`。也可按需安装 `mcp-ssh-manager` 或 `devops-ssh`。后者需要 Azure DevOps 访问权限。
+## OpenCode
 
-## 更多信息
+Install a version of OpenCode that supports V2 plugins and make sure `node` is on your PATH. Download and run the upstream installer for `mcp-ssh-manager`.
 
-- [插件目录、各客户端安装命令和 OpenCode 安装入口](https://github.com/fyq163/agent-plugins/blob/main/MARKETPLACE.md)
-- [Codex 插件更新与 MCP 启动排查](https://github.com/fyq163/agent-plugins#updating-plugins)
+```bash
+curl -fsSL https://raw.githubusercontent.com/fyq163/mcp-ssh-manager-as-plugins/codex-oc-plugins/scripts/install-opencode.sh -o install-opencode.sh
+bash install-opencode.sh
+```
+
+Restart OpenCode after installation. The installer places the server and TUI components in `~/.config/opencode/plugins/mcp-ssh-manager/` by default and records the Node.js executable path. The package requires neither an npm install step nor a separate MCP configuration entry. [Upstream installer](https://github.com/fyq163/mcp-ssh-manager-as-plugins/blob/codex-oc-plugins/scripts/install-opencode.sh)
+
+## More information
+
+- [Plugin catalog and setup notes](https://github.com/fyq163/agent-plugins/blob/main/MARKETPLACE.md)
+- [Updating Codex plugins and troubleshooting MCP startup](https://github.com/fyq163/agent-plugins#updating-plugins)
