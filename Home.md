@@ -1,6 +1,6 @@
 # Install FYQ Agent Plugins
 
-Choose the section for your client. Codex, Claude Code, and Grok use the marketplace. OpenCode uses the dedicated installer for `mcp-ssh-manager`.
+Choose the section for your client. Codex, Claude Code, and Grok use the marketplace. OpenCode uses the plugins and skills described below.
 
 ## Codex
 
@@ -59,14 +59,84 @@ grok plugin install devops-ssh@fyq-skills --trust
 
 ## OpenCode
 
-Install a version of OpenCode that supports V2 plugins and make sure `node` is on your PATH. Download and run the upstream installer for `mcp-ssh-manager`.
+OpenCode uses each plugin's native installer or skill directories. Choose the entries you need below.
+
+### mcp-ssh-manager
+
+Install an OpenCode version that supports V2 plugins and make sure Node.js is on your PATH. Download and run the installer.
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/fyq163/mcp-ssh-manager-as-plugins/codex-oc-plugins/scripts/install-opencode.sh -o install-opencode.sh
 bash install-opencode.sh
 ```
 
-Restart OpenCode after installation. The installer places the server and TUI components in `~/.config/opencode/plugins/mcp-ssh-manager/` by default and records the Node.js executable path. The package requires neither an npm install step nor a separate MCP configuration entry. [Upstream installer](https://github.com/fyq163/mcp-ssh-manager-as-plugins/blob/codex-oc-plugins/scripts/install-opencode.sh)
+Restart OpenCode. The installer puts the server and TUI components in `~/.config/opencode/plugins/mcp-ssh-manager/` and records the Node.js executable path. No separate npm install or MCP configuration is needed. [Upstream installer](https://github.com/fyq163/mcp-ssh-manager-as-plugins/blob/codex-oc-plugins/scripts/install-opencode.sh)
+
+### ponytail
+
+For OpenCode 2, install the upstream plugin.
+
+```bash
+opencode plugin add @dietrichgebert/ponytail
+```
+
+For OpenCode 1, add `"plugin": ["@dietrichgebert/ponytail"]` to `opencode.json`, preserving any existing entries. Restart OpenCode and use `/ponytail` to select a mode. The plugin also supplies review, audit, debt, gain, and help skills. [Ponytail installation guide](https://github.com/DietrichGebert/ponytail/blob/main/INSTALL.md#opencode)
+
+### i-have-adhd
+
+The upstream plugin supports OpenCode V1 1.18.29+ and V2. Install it globally.
+
+```bash
+git clone https://github.com/ayghri/i-have-adhd ~/.config/opencode/vendor/i-have-adhd
+mkdir -p ~/.config/opencode/plugins
+cat > ~/.config/opencode/plugins/i-have-adhd.js <<'EOF'
+export { default } from '../vendor/i-have-adhd/.opencode/plugins/i-have-adhd.mjs';
+EOF
+```
+
+Start a new session and use `/i-have-adhd`. The upstream guide also describes a skill-only installation, optional always-on mode, updates, and removal. [i-have-adhd installation guide](https://github.com/ayghri/i-have-adhd/blob/main/INSTALL.md)
+
+### Azure DevOps skills
+
+The `azure-devops-board` plugin contains three skills. Clone this marketplace if you have not already, then link the skills from its checkout.
+
+```bash
+git clone https://github.com/fyq163/agent-plugins.git
+cd agent-plugins
+mkdir -p ~/.config/opencode/skills
+ln -s "$PWD/plugins/azure-devops-board/skills/azure-boards" ~/.config/opencode/skills/azure-boards
+ln -s "$PWD/plugins/azure-devops-board/skills/azure-devops" ~/.config/opencode/skills/azure-devops
+ln -s "$PWD/plugins/azure-devops-board/skills/azure-pipelines" ~/.config/opencode/skills/azure-pipelines
+```
+
+Keep the checkout in place so the links remain valid. These skills use network access to fetch Microsoft documentation and may require the Microsoft Docs MCP server or an available web-fetch tool.
+
+### istoresos / router-repair
+
+The upstream repository contains the `router-repair` skill. Its current `SKILL.md` has a `globs` field and lacks a closing frontmatter delimiter, so prepare a compatible copy for OpenCode. This keeps its reference files and templates together.
+
+```bash
+mkdir -p ~/.config/opencode/skills
+git clone https://github.com/fyq163/router-repair.git ~/.config/opencode/skills/router-repair
+python3 - <<'PY'
+from pathlib import Path
+
+path = Path.home() / ".config/opencode/skills/router-repair/SKILL.md"
+content = path.read_text()
+header, body = content.split("\n# Router Repair", 1)
+header = header.split("\nglobs:", 1)[0]
+path.write_text(header + "\n---\n\n# Router Repair" + body)
+PY
+```
+
+The frontmatter adjustment follows the current upstream file layout. Review it again when updating the checkout. [router-repair repository](https://github.com/fyq163/router-repair)
+
+### Other entries
+
+- `devops-ssh` is an Azure DevOps submodule that requires repository access. Check its own skill files and instructions after initializing it. Its OpenCode setup has not been verified here.
+- `command-audit` supplies a Codex hook. The marketplace does not document an OpenCode adapter.
+
+Restart OpenCode after adding skills and ask it to use the relevant skill in a new session.
 
 ## More information
 
